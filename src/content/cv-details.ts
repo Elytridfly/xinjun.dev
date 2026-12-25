@@ -12,7 +12,7 @@ const fills: { [K in Kind]?: Record<string, Partial<Data<K>>> } = {
   project: {
     'starter-project-3': {
       details:
-        '- Built virtual rooms, gift reminders, peer visibility and live festive interactions\n- Kept many visitors in sync in real time, with 3D models rendered in the page through React Three Fiber\n- Next.js server components and the Node.js MongoDB driver on the back end',
+        '- Built virtual rooms, gift reminders, peer visibility and live festive interactions\n- Kept many visitors in sync in real time, with 3D models rendered in the page through React Three Fiber\n- Also worked on the back end, which uses Next.js server components and the Node.js MongoDB driver',
     },
     'starter-project-4': {
       when: '2024',
