@@ -1,5 +1,6 @@
 import type { Child } from 'hono/jsx';
 import type { Data } from '../../content/schema.ts';
+import { DOCUMENTS } from '../../resume/documents.ts';
 
 export const PAGES = [
   { path: '/about', name: 'About' },
@@ -82,8 +83,11 @@ export const Layout = ({ children, profile, path, ...head }: LayoutProps) => (
           </nav>
         </details>
         <ThemeToggle />
-        <a class="button small" href="/resume.pdf" download="Cheng-Xin-Jun-Resume.pdf">
-          Résumé PDF
+        <a class="button small" href={DOCUMENTS.resume.path} download={DOCUMENTS.resume.download}>
+          Résumé
+        </a>
+        <a class="button small" href={DOCUMENTS.cv.path} download={DOCUMENTS.cv.download}>
+          CV
         </a>
       </header>
       <main id="main">{children}</main>

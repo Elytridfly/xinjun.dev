@@ -2,10 +2,10 @@
  * Uploaded files. Details live in the database and bytes in a key-value store.
  * Only this module knows that, so moving to another store means editing it alone.
  */
+import type { DocumentName } from '../resume/documents.ts';
 import type { Bindings } from './env.ts';
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const RESUME_KEY = 'resume.pdf';
 
 export interface StoredFile {
   id: string;
@@ -71,14 +71,25 @@ export async function deleteFile(store: Store, id: string): Promise<void> {
   await store.FILES.delete(id);
 }
 
-/** The recruiter PDF, kept with a fingerprint of the content it was made from. */
-export async function saveResume(store: Store, content: ArrayBuffer, fingerprint: string): Promise<void> {
-  await store.FILES.put(RESUME_KEY, content, { metadata: { fingerprint } });
+/** The résumé and the CV, each kept with a fingerprint of the content it was made from. */
+const documentKey = (name: DocumentName) => `${name}.pdf`;
+
+export async function saveDocument(
+  store: Store,
+  name: DocumentName,
+  content: ArrayBuffer,
+  fingerprint: string,
+): Promise<void> {
+  await store.FILES.put(documentKey(name), content, { metadata: { fingerprint } });
 }
 
-export const openResume = (store: Store) => store.FILES.get(RESUME_KEY, 'stream');
+export const openDocument = (store: Store, name: DocumentName) =>
+  store.FILES.get(documentKey(name), 'stream');
 
-export async function resumeFingerprint(store: Store): Promise<string | null> {
-  const { metadata } = await store.FILES.getWithMetadata<{ fingerprint: string }>(RESUME_KEY, 'stream');
+export async function documentFingerprint(store: Store, name: DocumentName): Promise<string | null> {
+  const { metadata } = await store.FILES.getWithMetadata<{ fingerprint: string }>(
+    documentKey(name),
+    'stream',
+  );
   return metadata?.fingerprint ?? null;
 }

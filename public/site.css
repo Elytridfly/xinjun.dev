@@ -288,6 +288,12 @@ img {
     font-size: 1.2rem;
   }
 }
+/* The home page still offers both. */
+@media (max-width: 24rem) {
+  .site-header .button {
+    display: none;
+  }
+}
 .site-footer {
   display: flex;
   flex-wrap: wrap;

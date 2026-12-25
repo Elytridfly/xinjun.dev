@@ -171,19 +171,78 @@ describe('files', () => {
   });
 });
 
-describe('recruiter PDF', () => {
-  it('goes stale when content changes and is replaced by a new one', async () => {
+describe('résumé and CV', () => {
+  const status = async () =>
+    (await asAdmin('/admin/api/documents')).json<{ stale: string[]; fingerprint: string }>();
+
+  it('go stale when content changes and are replaced one by one', async () => {
+    expect(await (await request('/cv.pdf')).text()).toBe('starter pdf');
+    const { stale, fingerprint } = await status();
+    expect(stale).toEqual(['resume', 'cv']);
+
+    const store = (name: string) =>
+      asAdmin(`/admin/api/documents/${name}?fingerprint=${fingerprint}`, { method: 'PUT', body: PDF });
+    await store('cv');
+    expect((await status()).stale).toEqual(['resume']);
+    expect(await (await request('/cv.pdf')).text()).toContain('%PDF');
     expect(await (await request('/resume.pdf')).text()).toBe('starter pdf');
-    const { fingerprint } = await (await asAdmin('/admin/api/resume')).json<{ fingerprint: string }>();
-    await asAdmin(`/admin/api/resume?fingerprint=${fingerprint}`, { method: 'PUT', body: PDF });
-    expect(await (await asAdmin('/admin/api/resume')).json()).toEqual({ stale: false });
-    expect(await (await request('/resume.pdf')).text()).toContain('%PDF');
+    await store('resume');
+    expect((await status()).stale).toEqual([]);
 
     await asAdmin(
       '/admin/skill/new',
       form({ name: 'New', group: 'Web', proof: 'Here', 'entry-published': 'on' }),
     );
-    expect(await (await asAdmin('/admin/api/resume')).json()).toMatchObject({ stale: true });
+    expect((await status()).stale).toEqual(['resume', 'cv']);
+  });
+
+  it('refuses a document that does not exist', async () => {
+    expect((await asAdmin('/admin/api/documents/other', { method: 'PUT', body: PDF })).status).toBe(404);
+  });
+});
+
+describe('adding what the old CV had to a site that is already in use', () => {
+  const put = (id: string, kind: string, position: number, data: object) =>
+    env.DB.prepare(
+      "INSERT INTO entries (id, kind, position, published, note, data, updated_at) VALUES (?, ?, ?, 1, '', ?, '')",
+    )
+      .bind(id, kind, position, JSON.stringify(data))
+      .run();
+  const read = async (id: string) => {
+    const row = await env.DB.prepare('SELECT data FROM entries WHERE id = ?')
+      .bind(id)
+      .first<{ data: string }>();
+    return row && JSON.parse(row.data);
+  };
+
+  beforeEach(async () => {
+    await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('starter-content-loaded', '')").run();
+    await put('starter-project-4', 'project', 0, {
+      title: 'Gourmet, renamed',
+      when: 'Aug 2024',
+      story: 'Mine',
+    });
+    await put('mine', 'project', 1, { title: 'solar TRACKER', story: 'My own words' });
+    await asAdmin('/admin');
+  });
+
+  it('fills empty fields, keeps edits, and brings back nothing that was deleted', async () => {
+    const gourmet = await read('starter-project-4');
+    expect(gourmet).toMatchObject({ title: 'Gourmet, renamed', when: 'Aug 2024', story: 'Mine' });
+    expect(gourmet.details).toContain('AstraDB');
+    expect(await read('starter-project-3')).toBeNull();
+  });
+
+  it('adds new entries, but not one that is there under the same title', async () => {
+    expect(await read('cv-project-library-system')).toMatchObject({ title: 'Raspberry Pi library system' });
+    expect(await read('cv-project-solar-tracker')).toBeNull();
+    expect(await read('mine')).toMatchObject({ story: 'My own words' });
+  });
+
+  it('runs once, so deleting an added entry is final', async () => {
+    await asAdmin('/admin/project/cv-project-library-system/delete', form({}));
+    await asAdmin('/admin');
+    expect(await read('cv-project-library-system')).toBeNull();
   });
 });
 

@@ -27,6 +27,12 @@ interface KindSpec {
   fields: Record<string, FieldSpec>;
 }
 
+const DETAILS = {
+  type: 'longtext',
+  label: 'Extra detail for the CV',
+  help: 'Only the CV shows this. The site and the résumé stay short.',
+} as const;
+
 const defineKinds = <const T extends Record<string, KindSpec>>(kinds: T) => kinds;
 
 export const KINDS = defineKinds({
@@ -39,8 +45,8 @@ export const KINDS = defineKinds({
     fields: {
       name: { type: 'text', label: 'Name', required: true },
       headline: { type: 'text', label: 'Headline', required: true, help: 'One line under your name.' },
-      intro: { type: 'longtext', label: 'Short introduction', help: 'Home page and the top of the PDF.' },
-      about: { type: 'longtext', label: 'About me' },
+      intro: { type: 'longtext', label: 'Short introduction', help: 'Home page and the top of the résumé.' },
+      about: { type: 'longtext', label: 'About me', help: 'About page and the top of the CV.' },
       status: {
         type: 'text',
         label: 'Availability',
@@ -69,11 +75,12 @@ export const KINDS = defineKinds({
       when: { type: 'text', label: 'When', help: 'For example: Jul 2025' },
       role: { type: 'text', label: 'Your part', help: 'What you built yourself. Interviewers will ask.' },
       story: { type: 'longtext', label: 'The story', help: 'The problem, what you did, what you learnt.' },
+      details: DETAILS,
       stack: { type: 'list', label: 'Built with', help: 'Separate with commas.' },
       repo: { type: 'url', label: 'Code link' },
       live: { type: 'url', label: 'Live link' },
       image: { type: 'file', label: 'Picture' },
-      featured: { type: 'boolean', label: 'Show on the home page and in the PDF' },
+      featured: { type: 'boolean', label: 'Show on the home page and in the résumé' },
     },
   },
   experience: {
@@ -92,6 +99,8 @@ export const KINDS = defineKinds({
       place: { type: 'text', label: 'Where' },
       when: { type: 'text', label: 'When', help: 'For example: Mar 2021 to Feb 2022' },
       body: { type: 'longtext', label: 'Details', help: 'Start a line with "- " for a bullet point.' },
+      details: DETAILS,
+      cvOnly: { type: 'boolean', label: 'Leave out of the short résumé' },
     },
   },
   award: {
@@ -103,8 +112,9 @@ export const KINDS = defineKinds({
       title: { type: 'text', label: 'Award', required: true },
       when: { type: 'text', label: 'Date', help: 'For example: 24 Dec 2024' },
       remarks: { type: 'text', label: 'Remarks' },
+      details: DETAILS,
       certificate: { type: 'file', label: 'Certificate' },
-      featured: { type: 'boolean', label: 'Show on the home page and in the PDF' },
+      featured: { type: 'boolean', label: 'Show on the home page and in the résumé' },
     },
   },
   skill: {
