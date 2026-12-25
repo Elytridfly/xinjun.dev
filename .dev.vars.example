@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+SESSION_SECRET=any-long-random-string-for-local-use
+HOMELAB_TOKEN=local-homelab-token
+# Lets you into /admin on localhost without GitHub. Ignored on any other host.
+DEV_LOGIN=1
+# Only needed to try the real GitHub sign-in:
+# GITHUB_CLIENT_ID=
+# GITHUB_CLIENT_SECRET=
