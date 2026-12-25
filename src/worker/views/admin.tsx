@@ -8,6 +8,7 @@ import {
   type Entry,
   type Kind,
 } from '../../content/schema.ts';
+import { DOCUMENTS } from '../../resume/documents.ts';
 import type { AdminSetup } from '../auth.ts';
 import { MAX_FILE_BYTES, type StoredFile } from '../file-store.ts';
 import type { Message } from '../guestbook-store.ts';
@@ -98,6 +99,14 @@ export const DashboardPage = ({ content, waiting }: { content: Content; waiting:
           </a>
         </p>
       )}
+      <p>
+        Your résumé and CV are made from what is published here, and update after each save. Get the latest{' '}
+        <a href={DOCUMENTS.resume.path}>résumé</a> or <a href={DOCUMENTS.cv.path}>CV</a>, or{' '}
+        <button class="link" type="button" data-rebuild>
+          make both again
+        </button>
+        .
+      </p>
       <p>
         Drafts and reminders. Clear an entry's note once you've dealt with it. Visitors never see this list.
       </p>

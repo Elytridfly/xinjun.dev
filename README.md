@@ -1,7 +1,7 @@
 # xinjun.dev
 
 My portfolio: a 3D island you can skate around, with a normal menu for people in a hurry. It has its own admin
-page, a guestbook, a live panel for the Pi-hole at home, and a recruiter PDF made from the same content.
+page, a guestbook, a live panel for the Pi-hole at home, and a résumé and CV made from the same content.
 
 ## How it works
 
@@ -14,7 +14,7 @@ One Cloudflare Worker serves everything.
 | Content model   | `src/content/schema.ts`    | One definition drives the admin forms, the validation and the types.         |
 | Starter content | `src/content/starter.ts`   | Copied into the database the first time `/admin` opens. Edit in admin after. |
 | Storage         | `src/worker/*-store.ts`    | D1 (a SQL database) for content, and KV for uploaded files.                  |
-| Recruiter PDF   | `src/resume/pdf.ts`        | Rebuilt in your browser after you save in admin, then stored for visitors.   |
+| Résumé and CV   | `src/resume/pdf.ts`        | Both rebuilt in your browser after you save in admin, then stored.           |
 | Home server     | `scripts/pihole-report.py` | Runs at home and sends three totals. The site can't reach into the network.  |
 
 Pages stay cheap because the free Workers plan allows 10 ms of processing per request. Slow work, such as making the
@@ -78,6 +78,8 @@ Needs Pi-hole v6 or later.
 ## Change things
 
 - **Words, projects, awards, pictures:** `/admin`. The **To do** page lists what is still missing.
+- **Résumé and CV:** they follow `/admin`. The résumé shows featured entries. The CV shows everything published, plus
+  each entry's "Extra detail for the CV". The To do page can rebuild both, which you need after changing `pdf.ts`.
 - **A new field:** add a line to `src/content/schema.ts`, then show it in `src/worker/views/pages.tsx`.
 - **Colours and type:** the top of `public/site.css`.
 - **Places on the island:** `PLANS` in `src/client/island/landmarks.ts`, and `PLACES` in `src/worker/views/pages.tsx`.

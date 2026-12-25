@@ -10,16 +10,17 @@ import {
   type Entry,
   type Kind,
 } from '../content/schema.ts';
+import { DOCUMENT_NAMES, isDocument } from '../resume/documents.ts';
 import { adminSetup, authRoutes, requireAdmin } from './auth.ts';
 import { deleteEntry, loadForAdmin, moveEntry, publishedOnly, saveEntry } from './content-store.ts';
 import type { AppEnv } from './env.ts';
 import {
   MAX_FILE_BYTES,
   deleteFile,
+  documentFingerprint,
   listFiles,
-  resumeFingerprint,
+  saveDocument,
   saveFile,
-  saveResume,
 } from './file-store.ts';
 import { approveMessage, deleteMessage, listMessages } from './guestbook-store.ts';
 import { DashboardPage, EditPage, FilesPage, ListPage, LoginPage, ModerationPage } from './views/admin.tsx';
@@ -79,21 +80,27 @@ adminRoutes.post('/api/files', async (c) => {
   return file ? c.json(file, 201) : c.json({ error: 'It is not a PDF, PNG, JPG or WebP.' }, 415);
 });
 
-/* ---- Recruiter PDF: made in the admin's browser, then stored here ---- */
+/* ---- Résumé and CV: made in the admin's browser, then stored here ---- */
 
 async function fingerprint(content: Content): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(content)));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-adminRoutes.get('/api/resume', async (c) => {
+adminRoutes.get('/api/documents', async (c) => {
   const content = publishedOnly(await loadForAdmin(c.env.DB));
-  const [current, stored] = await Promise.all([fingerprint(content), resumeFingerprint(c.env)]);
-  return c.json(current === stored ? { stale: false } : { stale: true, fingerprint: current, content });
+  const [current, ...stored] = await Promise.all([
+    fingerprint(content),
+    ...DOCUMENT_NAMES.map((name) => documentFingerprint(c.env, name)),
+  ]);
+  const stale = DOCUMENT_NAMES.filter((_, index) => stored[index] !== current);
+  return c.json({ stale, fingerprint: current, content });
 });
 
-adminRoutes.put('/api/resume', async (c) => {
-  await saveResume(c.env, await c.req.arrayBuffer(), c.req.query('fingerprint') ?? '');
+adminRoutes.put('/api/documents/:name', async (c) => {
+  const name = c.req.param('name');
+  if (!isDocument(name)) return c.notFound();
+  await saveDocument(c.env, name, await c.req.arrayBuffer(), c.req.query('fingerprint') ?? '');
   return c.json({ ok: true });
 });
 

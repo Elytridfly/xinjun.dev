@@ -1,4 +1,5 @@
 import type { Content } from '../content/schema.ts';
+import { DOCUMENT_NAMES, type DocumentName } from '../resume/documents.ts';
 
 const MAX_IMAGE_EDGE = 1800;
 
@@ -81,26 +82,32 @@ if (drop) {
   });
 }
 
-// Keeps the recruiter PDF in step with the site. Each admin page checks, so a
+// Keeps the résumé and CV in step with the site. Each admin page checks, so a
 // save that got interrupted is caught on the next visit.
-async function refreshResume() {
+async function refreshDocuments(all = false) {
   const state = document.querySelector('[data-pdf-state]')!;
-  const check = await fetch('/admin/api/resume');
+  const check = await fetch('/admin/api/documents');
   if (!check.ok) return;
-  const status: { stale: boolean; fingerprint: string; content: Content } = await check.json();
-  if (!status.stale) return;
-  state.textContent = 'Updating the recruiter PDF';
-  const { buildResume } = await import('../resume/pdf.ts');
-  const pdf = await buildResume(status.content);
-  const saved = await fetch(`/admin/api/resume?fingerprint=${status.fingerprint}`, {
-    method: 'PUT',
-    body: new Blob([pdf as Uint8Array<ArrayBuffer>]),
-  });
-  if (!saved.ok) throw new Error('The PDF could not be stored.');
-  state.textContent = 'Recruiter PDF is up to date';
+  const status: { stale: DocumentName[]; fingerprint: string; content: Content } = await check.json();
+  const names = all ? DOCUMENT_NAMES : status.stale;
+  if (!names.length) return;
+  state.textContent = 'Updating your résumé and CV';
+  const { buildDocument } = await import('../resume/pdf.ts');
+  for (const name of names) {
+    const pdf = await buildDocument(name, status.content);
+    const saved = await fetch(`/admin/api/documents/${name}?fingerprint=${status.fingerprint}`, {
+      method: 'PUT',
+      body: new Blob([pdf as Uint8Array<ArrayBuffer>]),
+    });
+    if (!saved.ok) throw new Error('The PDF could not be stored.');
+  }
+  state.textContent = 'Your résumé and CV are up to date';
 }
-refreshResume().catch((error) => {
-  console.error(error);
-  document.querySelector('[data-pdf-state]')!.textContent =
-    "The recruiter PDF didn't update. Reload this page to try again.";
-});
+const updateDocuments = (all?: boolean) =>
+  refreshDocuments(all).catch((error) => {
+    console.error(error);
+    document.querySelector('[data-pdf-state]')!.textContent =
+      "Your résumé and CV didn't update. Reload this page to try again.";
+  });
+updateDocuments();
+document.querySelector('[data-rebuild]')?.addEventListener('click', () => updateDocuments(true));

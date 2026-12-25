@@ -1,4 +1,5 @@
 import { KINDS, type Content, type Data, type Entry } from '../../content/schema.ts';
+import { DOCUMENTS } from '../../resume/documents.ts';
 import { isOnline, type HomelabDay } from '../homelab-store.ts';
 import type { Message } from '../guestbook-store.ts';
 import { Layout, Prose, Shore } from './layout.tsx';
@@ -50,8 +51,11 @@ export const HomePage = ({ content }: PageProps) => {
             <a class="button" href="/projects">
               See my projects
             </a>
-            <a class="button quiet" href="/resume.pdf" download="Cheng-Xin-Jun-Resume.pdf">
-              Get the PDF
+            <a class="button quiet" href={DOCUMENTS.resume.path} download={DOCUMENTS.resume.download}>
+              Short résumé
+            </a>
+            <a class="button quiet" href={DOCUMENTS.cv.path} download={DOCUMENTS.cv.download}>
+              Full CV
             </a>
           </div>
         </div>

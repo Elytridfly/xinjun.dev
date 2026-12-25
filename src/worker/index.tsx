@@ -3,7 +3,8 @@ import { secureHeaders } from 'hono/secure-headers';
 import { adminRoutes } from './admin.tsx';
 import { loadPublic } from './content-store.ts';
 import type { AppEnv } from './env.ts';
-import { openFile, openResume } from './file-store.ts';
+import { DOCUMENTS, DOCUMENT_NAMES } from '../resume/documents.ts';
+import { openDocument, openFile } from './file-store.ts';
 import { addMessage, listMessages } from './guestbook-store.ts';
 import { parseReport, recentDays, saveReport } from './homelab-store.ts';
 import {
@@ -129,14 +130,17 @@ app.get('/files/:id', async (c) => {
   });
 });
 
-app.get('/resume.pdf', async (c) => {
-  const saved = await openResume(c.env).catch(() => null);
-  const body = saved ?? (await c.env.ASSETS.fetch(new URL('/assets/starter-resume.pdf', c.req.url))).body;
-  c.header('Content-Type', 'application/pdf');
-  c.header('Content-Disposition', 'inline; filename="Cheng-Xin-Jun-Resume.pdf"');
-  c.header('Cache-Control', 'no-cache');
-  return c.body(body as ReadableStream);
-});
+for (const name of DOCUMENT_NAMES) {
+  const { path, download } = DOCUMENTS[name];
+  app.get(path, async (c) => {
+    const saved = await openDocument(c.env, name).catch(() => null);
+    const body = saved ?? (await c.env.ASSETS.fetch(new URL(`/assets/starter-${name}.pdf`, c.req.url))).body;
+    c.header('Content-Type', 'application/pdf');
+    c.header('Content-Disposition', `inline; filename="${download}"`);
+    c.header('Cache-Control', 'no-cache');
+    return c.body(body as ReadableStream);
+  });
+}
 
 app.route('/admin', adminRoutes);
 

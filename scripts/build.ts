@@ -4,7 +4,8 @@ import { basename } from 'node:path';
 import * as esbuild from 'esbuild';
 import { starter } from '../src/content/starter.ts';
 import type { Content, Entry } from '../src/content/schema.ts';
-import { buildResume } from '../src/resume/pdf.ts';
+import { DOCUMENT_NAMES } from '../src/resume/documents.ts';
+import { buildDocument } from '../src/resume/pdf.ts';
 
 const out = 'public/assets';
 await mkdir(out, { recursive: true });
@@ -21,7 +22,8 @@ for (const font of FONTS) {
 const published = Object.fromEntries(
   Object.entries(starter).map(([kind, entries]) => [kind, (entries as Entry[]).filter((e) => e.published)]),
 ) as unknown as Content;
-await writeFile(`${out}/starter-resume.pdf`, await buildResume(published));
+for (const name of DOCUMENT_NAMES)
+  await writeFile(`${out}/starter-${name}.pdf`, await buildDocument(name, published));
 
 const shared: esbuild.BuildOptions = {
   bundle: true,

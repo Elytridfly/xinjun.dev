@@ -6,6 +6,7 @@
  *
  * Anything that isn't confirmed is a draft with a note, so it never shows publicly.
  */
+import { withCvDetails } from './cv-details.ts';
 import { parseData, type Content, type Data, type Entry, type Kind } from './schema.ts';
 
 type Draftable<K extends Kind> = Partial<Data<K>> & { draft?: true; note?: string };
@@ -19,7 +20,7 @@ const make = <K extends Kind>(kind: K, rows: Draftable<K>[]): Entry<K>[] =>
     data: parseData(kind, data).data,
   }));
 
-export const starter: Content = {
+const base: Content = {
   profile: make('profile', [
     {
       name: 'Cheng Xin Jun',
@@ -443,3 +444,5 @@ export const starter: Content = {
     },
   ]),
 };
+
+export const starter: Content = withCvDetails(base);

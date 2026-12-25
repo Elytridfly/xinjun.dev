@@ -1,10 +1,11 @@
 /**
- * The recruiter PDF, built from the same content as the site. Runs in the
- * admin's browser and in the build. It uses real text and standard fonts, so
+ * The short résumé and the full CV, built from the same content as the site.
+ * Runs in the admin's browser and in the build. It uses real text and standard fonts, so
  * applicant tracking systems can read it.
  */
 import { PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { KINDS, type Content } from '../content/schema.ts';
+import type { DocumentName } from './documents.ts';
 
 const PAGE = { width: 595.28, height: 841.89 };
 const MARGIN = 44;
@@ -136,6 +137,17 @@ class Writer {
     }
   }
 
+  /** The same quiet line at the foot of every page, ending in the page number. */
+  footer(text: string) {
+    const size = 8;
+    const pages = this.doc.getPages();
+    pages.forEach((page, index) => {
+      const line = printable(`${text}, page ${index + 1} of ${pages.length}`);
+      const x = PAGE.width - MARGIN - this.regular.widthOfTextAtSize(line, size);
+      page.drawText(line, { x, y: MARGIN / 2, size, font: this.regular, color: SOFT });
+    });
+  }
+
   /** Clickable pieces of text on one line. */
   links(items: { label: string; url: string }[]) {
     const size = 9.5;
@@ -176,7 +188,8 @@ const shortStory = (story: string) => {
   return bullets.length ? bullets.join('\n') : (lines[0] ?? '');
 };
 
-export async function buildResume(content: Content): Promise<Uint8Array> {
+export async function buildDocument(name: DocumentName, content: Content): Promise<Uint8Array> {
+  const full = name === 'cv';
   const doc = await PDFDocument.create();
   const writer = new Writer(
     doc,
@@ -186,7 +199,7 @@ export async function buildResume(content: Content): Promise<Uint8Array> {
   const profile = content.profile[0]?.data;
   if (!profile) throw new Error('Add a profile before building the PDF.');
 
-  doc.setTitle(`${profile.name}, résumé`);
+  doc.setTitle(`${profile.name}, ${full ? 'CV' : 'résumé'}`);
   doc.setAuthor(profile.name);
   doc.catalog.set(PDFName.of('Lang'), PDFString.of('en'));
 
@@ -199,7 +212,7 @@ export async function buildResume(content: Content): Promise<Uint8Array> {
   ]);
   if (profile.status) writer.text(profile.status, { bold: true });
   writer.space(4);
-  writer.prose(profile.intro);
+  writer.prose((full && profile.about) || profile.intro);
 
   const section = <T>(title: string, items: T[], draw: (item: T) => void) => {
     if (!items.length) return;
@@ -207,10 +220,12 @@ export async function buildResume(content: Content): Promise<Uint8Array> {
     items.forEach(draw);
   };
 
-  const experience = (group: string) => content.experience.filter((entry) => entry.data.group === group);
+  const experience = (group: string) =>
+    content.experience.filter(({ data }) => data.group === group && (full || !data.cvOnly));
   const drawExperience = ({ data }: Content['experience'][number]) => {
     writer.titled([data.title, data.place].filter(Boolean).join(', '), data.when);
     writer.prose(data.body);
+    if (full) writer.prose(data.details);
     writer.space(4);
   };
 
@@ -219,7 +234,7 @@ export async function buildResume(content: Content): Promise<Uint8Array> {
 
   section(
     'Projects',
-    content.project.filter((entry) => entry.data.featured),
+    content.project.filter((entry) => full || entry.data.featured),
     ({ data }) => {
       writer.titled(
         data.title,
@@ -227,7 +242,8 @@ export async function buildResume(content: Content): Promise<Uint8Array> {
       );
       writer.text(data.tagline, { color: SOFT });
       if (data.role.length >= 30) writer.text(`My part: ${data.role}`);
-      writer.prose(shortStory(data.story));
+      writer.prose(full ? data.story : shortStory(data.story));
+      if (full) writer.prose(data.details);
       if (data.stack.length) writer.text(`Built with ${data.stack.join(', ')}`, { color: SOFT });
       const links = [data.live, data.repo].filter(Boolean).map((url) => ({ label: bare(url), url }));
       if (links.length) writer.links(links);
@@ -239,20 +255,32 @@ export async function buildResume(content: Content): Promise<Uint8Array> {
     .map((group) => ({ group, skills: content.skill.filter((entry) => entry.data.group === group) }))
     .filter(({ skills }) => skills.length);
   section('Skills', skillGroups, ({ group, skills }) => {
-    writer.text(`${group}: ${skills.map((skill) => skill.data.name).join(', ')}`);
+    if (full) {
+      writer.titled(group, '');
+      writer.prose(skills.map(({ data }) => `- ${data.name}: ${data.proof}`).join('\n'));
+      writer.space(4);
+    } else {
+      writer.text(`${group}: ${skills.map((skill) => skill.data.name).join(', ')}`);
+    }
   });
 
   section(
     'Awards',
-    content.award.filter((entry) => entry.data.featured),
+    content.award.filter((entry) => full || entry.data.featured),
     ({ data }) => {
-      writer.titled(data.title, data.when);
-      if (data.remarks) writer.text(data.remarks, { gap: 4 });
+      writer.titled(data.remarks ? `${data.title} (${data.remarks})` : data.title, data.when);
+      if (full && data.details) writer.text(data.details, { gap: 4 });
     },
   );
 
   section('Leadership', experience('Leadership'), drawExperience);
   section('Volunteering', experience('Volunteering'), drawExperience);
+
+  if (full) {
+    section('Interests', content.sidequest, ({ data }) => writer.prose(`- ${data.title}: ${data.tagline}`));
+    const updated = new Date().toLocaleDateString('en-SG', { month: 'long', year: 'numeric' });
+    writer.footer(`${profile.name}, updated ${updated}`);
+  }
 
   return doc.save();
 }
