@@ -139,7 +139,7 @@ const extras: Entry[] = [
       title: 'DSTA Polytechnic Engineering Scholarship',
       details: 'For all-round achievement and interest in defence science and technology',
       featured: true,
-      note: 'From your old CV, but not in the awards list you sent later. Check the name and add the date.',
+      note: 'Add the date you received it.',
     },
   ]),
   ...make('skill', [
