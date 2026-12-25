@@ -7,7 +7,7 @@ import { PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDFFont, type
 import { KINDS, type Content } from '../content/schema.ts';
 
 const PAGE = { width: 595.28, height: 841.89 };
-const MARGIN = 50;
+const MARGIN = 44;
 const WIDTH = PAGE.width - MARGIN * 2;
 const INK = rgb(0.06, 0.16, 0.2);
 const SOFT = rgb(0.32, 0.41, 0.45);

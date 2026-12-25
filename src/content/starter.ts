@@ -27,11 +27,12 @@ export const starter: Content = {
       intro:
         'I like building the whole range: microcontrollers that move things, a vision model trained from scratch, a game about chromosomes, and web apps people can open and play with.',
       about:
-        "I'm Xin Jun, a curious tinkerer with a deep interest in all things computers. I like problems that make me learn something new to solve them, which is why my projects jump between microcontrollers, machine learning, servers and the web.\n\nAway from the keyboard I skateboard, scuba dive and play games. I'm also a percussionist: I led the percussion section of my school's concert band and went on to be president of the Chinese Orchestra.",
+        "I'm Xin Jun, a curious tinkerer with a deep interest in all things computers. I graduated from Singapore Polytechnic in 2026 with a Diploma with Merit in Computer Engineering. I'm serving my National Service with the Singapore Police Force now, and plan to continue Computer Engineering at NUS after that.\n\nI like problems that make me learn something new to solve them, which is why my projects jump between microcontrollers, machine learning, servers and the web.\n\nAway from the keyboard I skateboard, scuba dive and play games. I'm also a percussionist: I led the percussion section of my school's concert band and went on to be president of the Chinese Orchestra.",
       email: 'chengxinjun759@gmail.com',
+      status: 'Serving National Service now. Computer Engineering at NUS next.',
       github: 'https://github.com/Elytridfly',
       linkedin: 'https://www.linkedin.com/in/xinjuncheng/',
-      note: 'Add a photo, and fill in Availability with what you are looking for and from when.',
+      note: 'Add a photo. Say in Availability if you are open to anything during National Service.',
     },
   ]),
 
@@ -43,10 +44,10 @@ export const starter: Content = {
       when: 'Jul 2025',
       role: 'Team of two',
       story:
-        "The first version learnt from more than 60,000 photos we took ourselves, and it failed. Too many were near duplicates, so the model memorised instead of learning.\n\nWe retook the photos, cut the set to about 10,000, and worked through 25 versions, each taking up to 20 hours to train. Transfer learning with InceptionV3 and ResNet18 gave us something to measure against. We kept our own network because it was lighter and we controlled every layer.\n\n- The final model got 899 of 900 test photos right\n- Parallel 1×1, 3×3 and 5×5 filters, inspired by Inception, so it sees fine ridges and overall shape together\n- A custom loss function that penalises the model extra for its worst habit, mixing up penne and fusilli\n- An 'unknown' class, so it can say when something isn't pasta\n- A React and Flask site that classifies uploads and webcam frames, with a chatbot that answers questions about the model",
+        "The first version learnt from more than 60,000 images we collected ourselves: photos, video frames and edited copies. It failed. Too many of them were near duplicates, so the model memorised instead of learning.\n\nWe retook the photos, cut the set to about 10,000, and worked through 25 versions, each taking up to 20 hours to train. Transfer learning with InceptionV3 and ResNet18 gave us something to measure against. We kept our own network because it was lighter and we controlled every layer.\n\n- Beat InceptionV3 and ResNet18 on both accuracy and speed\n- Parallel 1×1, 3×3 and 5×5 filters, inspired by Inception, so it sees fine ridges and overall shape together\n- A custom loss function that penalises the model extra for its worst habit, mixing up penne and fusilli\n- An 'unknown' class, so it can say when something isn't pasta\n- A React and Flask site that classifies uploads and webcam frames, with a chatbot that answers questions about the model",
       stack: ['Python', 'TensorFlow', 'Keras', 'PyTorch', 'Flask', 'React'],
       featured: true,
-      note: 'Say which parts you built, and add a code link once the repo is ready to share. Be ready to explain how the test photos were kept apart from the training ones.',
+      note: 'Say which parts you built, and add a code link once the repo is ready to share. Add an accuracy figure once you know that no related images were in both the training and test sets.',
     },
     {
       title: 'Dr. Chrome',
@@ -66,24 +67,24 @@ export const starter: Content = {
       category: 'Web',
       tagline: 'A Secret Santa web app that helps colleagues get to know each other',
       when: 'Dec 2024',
-      role: 'Front end in a team: the quiz, the cards and their animations, and the home page',
+      role: 'Lead for front end and UI/UX, in a team',
       story:
         'We built Ornamental for the BuildingBloCS December Hackathon 2024, and it won first place.\n\nSecret Santa is awkward when you barely know the person you drew. Ornamental runs the event in shared rooms, with quizzes that help you find out who they are. It is built around generosity and community at Christmas.',
       stack: ['Next.js', 'React', 'Three.js', 'MongoDB', 'Framer Motion', 'Tailwind CSS'],
       repo: 'https://github.com/dion-choy/ornamental',
       live: 'https://ornamental-ruby.vercel.app',
       featured: true,
-      note: 'Your part is worked out from your commits. Check that it is right, and that this is the entry that won.',
     },
     {
       title: 'Gourmet',
       category: 'Mobile',
       tagline: 'An app that turns what is left in your fridge into dinner',
+      role: 'Solo project',
       story:
         'Built for the Mobile Application Development module, to cut food waste. Gourmet tracks what is in your fridge and generates recipes from it.\n\n- Snap a photo of your groceries and the inventory updates itself\n- Data lives in Firebase and syncs to a local SQLite database\n- Sign-in with a one-time password\n- A live feed for sharing what you cooked\n- Interface designed in Figma',
       stack: ['Firebase', 'SQLite', 'Figma'],
       featured: true,
-      note: 'Say if this was a team project and which parts you built. Add the date, the language or framework, screenshots and a code link.',
+      note: 'Add screenshots, the date, the language or framework, and a code link.',
     },
     {
       title: 'Xmas Guess Who',
@@ -103,8 +104,8 @@ export const starter: Content = {
       tagline: 'A visualizer built during a space situational awareness internship',
       role: 'Internship project',
       story:
-        'Space situational awareness is the work of tracking what is in orbit and where it is heading. I worked on a visualizer for it as an intern.\n\nI keep the details general here because the work belongs to the company.',
-      note: 'Add specifics once you have written permission. Check that the type (Web) is right, and add when it happened.',
+        'Space situational awareness is the work of tracking what is in orbit and where it is heading. I worked on a visualizer for it as an intern.\n\nThe work belongs to the company, so I can talk about it but not show it.',
+      note: 'Words only: no code, screenshots or demo. Add what it showed, what you built and when.',
     },
     {
       title: 'Home server',
@@ -163,12 +164,11 @@ export const starter: Content = {
 
   experience: make('experience', [
     {
-      title: 'Computer engineering studies',
+      title: 'Diploma with Merit in Computer Engineering',
       group: 'Education',
       place: 'Singapore Polytechnic',
-      when: 'From 2023',
-      body: "- Singapore Polytechnic Engineering Scholarship for AY23/24 and AY24/25\n- Director's Honour Roll in 2024, 2025 and 2026",
-      note: 'Put the exact diploma name, your graduation date and what you are doing now.',
+      when: '2023 to Apr 2026',
+      body: "- GPA 3.95\n- Singapore Polytechnic Engineering Scholarship for AY23/24 and AY24/25\n- Director's Honour Roll in 2024, 2025 and 2026",
     },
     {
       title: 'GCE O-Levels',
@@ -178,9 +178,15 @@ export const starter: Content = {
       body: 'Pure Physics, Pure Chemistry, Mathematics, Additional Mathematics, Humanities (Social Studies and Geography) and Chinese.',
     },
     {
+      title: 'National Service',
+      group: 'Work',
+      place: 'Singapore Police Force',
+      when: 'Serving now',
+    },
+    {
       title: 'Intern, space situational awareness',
       group: 'Work',
-      body: 'Worked on a visualizer for space situational awareness. Details are kept general because the work belongs to the company.',
+      body: 'Worked on a visualizer for space situational awareness. The work belongs to the company, so I can talk about it but not show it.',
       note: 'Add the company and dates once you know what you may share.',
     },
     {
@@ -374,24 +380,35 @@ export const starter: Content = {
       body: 'Built and trained a vision model from scratch, through 25 versions.',
     },
     {
+      title: 'Graduated with merit',
+      when: 'April 2026',
+      state: 'Done',
+      body: 'Finished my diploma in Computer Engineering at Singapore Polytechnic with a GPA of 3.95.',
+    },
+    {
       title: 'First game shipped',
-      when: '2026',
+      when: 'July 2026',
       state: 'Done',
       body: 'Taught myself Godot and built Dr. Chrome, from an empty project to a playable game in two weeks.',
     },
     {
-      title: 'DRAFT: what you are doing now',
+      title: 'National Service',
       when: 'Now',
       state: 'Now',
-      draft: true,
-      note: 'Studies, national service, work? One line is enough.',
+      body: 'Serving two years with the Singapore Police Force.',
     },
     {
-      title: 'DRAFT: your next goal',
-      when: '2027',
+      title: 'DRAFT: a goal for your National Service years',
+      when: 'By 2027',
       state: 'Next',
       draft: true,
-      note: 'Something specific you can be asked about, such as a role, a course or a thing you want to ship.',
+      note: 'Something specific you can be asked about, such as a project to ship or a certification.',
+    },
+    {
+      title: 'Computer Engineering at NUS',
+      when: 'After National Service',
+      state: 'Next',
+      body: 'Back to studying, one level deeper.',
     },
     {
       title: 'DRAFT: the goal after that',
